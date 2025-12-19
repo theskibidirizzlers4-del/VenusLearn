@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VenusLearn</title>
+  <style>
+    :root {
+      --bg-color: #eef2f5;
+      --text-color: #333;
+      --header-bg: #6a0dad;
+      --header-text: white;
+      --card-bg: white;
+      --card-shadow: rgba(0,0,0,0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #121212;
+      --text-color: #e0e0e0;
+      --header-bg: #2c0d52;
+      --header-text: #fff;
+      --card-bg: #1e1e1e;
+      --card-shadow: rgba(0,0,0,0.5);
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: background 0.3s, color 0.3s;
+    }
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 20px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 2px 6px var(--card-shadow);
+      transition: background 0.3s, color 0.3s;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+    #search {
+      width: 100%;
+      max-width: 600px;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.2em;
+      box-shadow: 0 2px 6px var(--card-shadow);
+      transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px 50px 20px;
+    }
+    .article-content {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px var(--card-shadow);
+      margin-top: 20px;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .news-section {
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 0 20px 50px 20px;
+    }
+    .section-title {
+      font-size: 1.7em;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--header-bg);
+      padding-bottom: 5px;
+    }
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .news-card {
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, background 0.3s, box-shadow 0.3s;
+    }
+    .news-card:hover {
+      transform: translateY(-5px);
+    }
+    .news-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .news-card a {
+      color: #6a0dad;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .news-card a:hover {
+      text-decoration: underline;
+    }
+    .theme-toggle {
+      margin-top: 15px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #fff;
+      color: #6a0dad;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .theme-toggle:hover {
+      background: #ddd;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>VenusLearn</h1>
+  <input id="search" placeholder="Search VenusLearn..." onkeydown="if(event.key==='Enter') search()" />
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Dark/Light Mode</button>
+</header>
+
+<main id="content">
+  <div id="home-content" class="article-content">
+    <h2>Welcome to VenusLearn</h2>
+    <p>VenusLearn is your knowledge hub! Explore topics like <a href="#cat">Cats</a>, <a href="#dog">Dogs</a>, or <a href="#internet">The Internet</a>.</p>
+  </div>
+</main>
+
+<div class="news-section">
+  <h2 class="section-title">Today's News</h2>
+  <div class="news-grid" id="news-grid">
+    <p>Loading news...</p>
+  </div>
+</div>
+
+<script>
+  const pages = {
+    cat: { title: "Cat", body: `Cats are small, furry mammals kept as pets.<br><br>Read also: <a href="#dog">Dog</a>` },
+    dog: { title: "Dog", body: `Dogs are loyal animals often called man's best friend.<br><br>Read also: <a href="#cat">Cat</a>` },
+    internet: { title: "Internet", body: `The Internet is a global network connecting millions of computers.` }
+  };
+
+  async function loadPage(name) {
+    if (!name || name === "home") {
+      document.getElementById("home-content").style.display = "block";
+      return;
+    } else {
+      document.getElementById("home-content").style.display = "none";
+    }
+
+    if (pages[name]) {
+      const page = pages[name];
+      document.getElementById("content").innerHTML = `
+        <div class="article-content">
+          <h2>${page.title}</h2>
+          <p>${page.body}</p>
+        </div>
+      `;
+      return;
+    }
+
+    document.getElementById("content").innerHTML =
+      "<div class='article-content'><p>Loading...</p></div>";
+
+    try {
+      const res = await fetch(
+        "https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(name)
+      );
+      const data = await res.json();
+
+      if (data.extract) {
+        // Display Wikipedia summary without saying "Read more on Wikipedia"
+        document.getElementById("content").innerHTML = `
+          <div class="article-content">
+            <h2>${data.title}</h2>
+            <p>${data.extract}</p>
+            <p>
+              <a href="${data.content_urls.desktop.page}" target="_blank"></a>
+            </p>
+          </div>
+        `;
+      } else {
+        document.getElementById("content").innerHTML =
+          "<div class='article-content'><p>Article not found.</p></div>";
+      }
+    } catch {
+      document.getElementById("content").innerHTML =
+        "<div class='article-content'><p>Error loading content.</p></div>";
+    }
+  }
+
+  function search() {
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    if (!q) return;
+    location.hash = q;
+    loadPage(q);
+  }
+
+  window.onhashchange = () => loadPage(location.hash.substring(1));
+  loadPage(location.hash.substring(1));
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", current === "dark" ? "light" : "dark");
+  }
+
+  async function loadNews() {
+    const newsGrid = document.getElementById("news-grid");
+    try {
+      const res = await fetch(
+        "https://newsapi.org/v2/top-headlines?country=us&pageSize=6&apiKey=0dc00770adc74469822ad84752aae563"
+      );
+      const data = await res.json();
+      if (data.articles && data.articles.length) {
+        newsGrid.innerHTML = "";
+        data.articles.forEach(article => {
+          const img = article.urlToImage ? `<img src="${article.urlToImage}" alt="">` : "";
+          newsGrid.innerHTML += `
+            <div class="news-card">
+              ${img}
+              <a href="${article.url}" target="_blank">${article.title}</a>
+              <p>${article.description || ""}</p>
+            </div>
+          `;
+        });
+      } else {
+        newsGrid.innerHTML = "<p>No news found.</p>";
+      }
+    } catch {
+      newsGrid.innerHTML = "<p>Error loading news.</p>";
+    }
+  }
+
+  loadNews();
+</script>
+
+</body>
+</html>
